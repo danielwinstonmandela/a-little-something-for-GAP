@@ -37,11 +37,11 @@
             background-image:
                 radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02), transparent 18%),
                 repeating-linear-gradient(135deg,
-                    rgba(255,255,255,0.016) 0px, rgba(255,255,255,0.016) 1px,
-                    rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.00) 28px),
-                linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+                    rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px,
+                    rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.00) 36px),
+                linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.00));
             mix-blend-mode: overlay;
-            opacity: 0.95;
+            opacity: 0.6; /* softened */
         }
 
         .handwriting {
@@ -89,10 +89,10 @@
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.02), transparent 14%),
-                              radial-gradient(circle at 86% 82%, rgba(0,0,0,0.03), transparent 18%);
+            background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.015), transparent 14%),
+                              radial-gradient(circle at 86% 82%, rgba(0,0,0,0.02), transparent 18%);
             mix-blend-mode: overlay;
-            opacity: 0.9;
+            opacity: 0.55; /* softened wash */
         }
 
         .btn-primary{
@@ -175,6 +175,8 @@
             // Try to play local background audio (user gesture present)
             const bgAudio = document.getElementById('bg-audio');
             if(bgAudio){
+                // enable looping so music repeats
+                bgAudio.loop = true;
                 bgAudio.volume = 0.9;
                 const p = bgAudio.play();
                 if(p && typeof p.then === 'function'){
