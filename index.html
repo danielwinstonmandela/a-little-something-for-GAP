@@ -27,11 +27,12 @@
             -moz-osx-font-smoothing:grayscale;
         }
 
-        /* subtle texture + diagonal hairlines to avoid empty background */
-        body::before{
-            content: '';
-            position: absolute;
+        /* background overlay element (uses a dedicated element for reliable stacking) */
+        .bg-overlay{
+            position: fixed;
             inset: 0;
+            z-index: 0;
+            pointer-events: none;
             /* combine a soft radial highlight, very thin diagonal hairlines, and a vertical wash */
             background-image:
                 radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02), transparent 18%),
@@ -41,8 +42,6 @@
                 linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
             mix-blend-mode: overlay;
             opacity: 0.95;
-            pointer-events: none;
-            z-index: 0;
         }
 
         .handwriting {
@@ -82,18 +81,14 @@
             color: var(--muted);
         }
 
-        /* audio control visuals */
-        .audio-controls{ display:flex; gap:8px; align-items:center; justify-content:center; margin-top:12px }
-        .audio-btn{ padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.02); color:var(--muted); cursor:pointer }
-        .audio-indicator{ width:8px; height:8px; border-radius:999px; background:transparent; box-shadow: 0 0 8px rgba(230,184,93,0.0) }
+        /* audio control visuals (removed - UI hidden) */
 
-        /* stronger texture overlay in addition to ::before */
-        body::after{
-            content: '';
-            position: absolute;
+        /* subtle additional wash */
+        .bg-wash{
+            position: fixed;
             inset: 0;
-            pointer-events: none;
             z-index: 0;
+            pointer-events: none;
             background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.02), transparent 14%),
                               radial-gradient(circle at 86% 82%, rgba(0,0,0,0.03), transparent 18%);
             mix-blend-mode: overlay;
@@ -120,7 +115,11 @@
         }
     </style>
 </head>
-<body class="flex items-center justify-center relative p-4">
+    <body class="flex items-center justify-center relative p-4">
+
+        <!-- background overlays (separate elements to ensure they render above the gradient but below content) -->
+        <div class="bg-overlay" aria-hidden="true"></div>
+        <div class="bg-wash" aria-hidden="true"></div>
 
     <div id="start-screen" class="text-center z-10">
         <button onclick="startJourney()" class="btn-primary font-medium py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 duration-300 tracking-wide">
@@ -158,12 +157,7 @@
         </div>
 
         <div class="mt-8 text-center">
-            <p class="text-sm muted-text">The song will start automatically when you open this. Enjoy 🎶</p>
-
-            <div class="audio-controls" id="audio-controls" aria-hidden="true">
-                <button id="toggle-audio-btn" class="audio-btn" aria-pressed="false">Play</button>
-                <div id="audio-indicator" class="audio-indicator" aria-hidden="true"></div>
-            </div>
+            <!-- playback starts automatically on button press -->
 
             <!-- Embedded playlist (user requested) -->
             <div class="mt-6" id="playlist-embed">
@@ -184,10 +178,7 @@
                 bgAudio.volume = 0.9;
                 const p = bgAudio.play();
                 if(p && typeof p.then === 'function'){
-                    p.then(()=> updateAudioUI(true)).catch(err => console.warn('Audio play blocked or failed:', err));
-                } else {
-                    // if sync play succeeded
-                    updateAudioUI(!bgAudio.paused);
+                    p.catch(err => console.warn('Audio play blocked or failed:', err));
                 }
             }
 
@@ -210,46 +201,7 @@
             }, 2500); // 2.5 seconds wait time
         }
 
-        // audio UI helpers
-        function updateAudioUI(isPlaying){
-            const btn = document.getElementById('toggle-audio-btn');
-            const ind = document.getElementById('audio-indicator');
-            const controls = document.getElementById('audio-controls');
-            if(!btn || !ind || !controls) return;
-            if(isPlaying){
-                btn.textContent = 'Pause';
-                btn.setAttribute('aria-pressed','true');
-                ind.style.background = 'linear-gradient(180deg, var(--accent), rgba(230,184,93,0.6))';
-                ind.style.boxShadow = '0 0 8px rgba(230,184,93,0.9)';
-                controls.setAttribute('aria-hidden','false');
-            } else {
-                btn.textContent = 'Play';
-                btn.setAttribute('aria-pressed','false');
-                ind.style.background = 'transparent';
-                ind.style.boxShadow = 'none';
-                controls.setAttribute('aria-hidden','true');
-            }
-        }
-
-        (function(){
-            const btn = document.getElementById('toggle-audio-btn');
-            const audio = document.getElementById('bg-audio');
-            if(!btn || !audio) return;
-            btn.addEventListener('click', function(){
-                if(audio.paused){
-                    const p = audio.play();
-                    if(p && typeof p.then === 'function') p.catch(()=>{}).then(()=> updateAudioUI(true));
-                    updateAudioUI(true);
-                } else {
-                    audio.pause();
-                    updateAudioUI(false);
-                }
-            });
-
-            audio.addEventListener('play', ()=> updateAudioUI(true));
-            audio.addEventListener('pause', ()=> updateAudioUI(false));
-            audio.addEventListener('ended', ()=> updateAudioUI(false));
-        })();
+        // audio UI removed — playback handled silently
 
         // Spotify embed removed — using local audio playback instead
     </script>
