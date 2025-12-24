@@ -27,16 +27,20 @@
             -moz-osx-font-smoothing:grayscale;
         }
 
-        /* subtle diagonal hairlines to avoid empty background */
+        /* subtle texture + diagonal hairlines to avoid empty background */
         body::before{
             content: '';
             position: absolute;
             inset: 0;
-            background-image: repeating-linear-gradient(135deg,
-                rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px,
-                rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.00) 22px),
+            /* combine a soft radial highlight, very thin diagonal hairlines, and a vertical wash */
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02), transparent 18%),
+                repeating-linear-gradient(135deg,
+                    rgba(255,255,255,0.016) 0px, rgba(255,255,255,0.016) 1px,
+                    rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.00) 28px),
                 linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
             mix-blend-mode: overlay;
+            opacity: 0.95;
             pointer-events: none;
             z-index: 0;
         }
@@ -106,8 +110,8 @@
         </button>
     </div>
 
-    <!-- Local background audio (place your MP3 at assets/song.mp3) -->
-    <audio id="bg-audio" src="assets/song.mp3" preload="auto"></audio>
+    <!-- Local background audio: using the MP3 you provided in the repo root -->
+    <audio id="bg-audio" src="Bobby%20Helms%20-%20Jingle%20Bell%20Rock.mp3" preload="auto"></audio>
 
     <div id="interlude" class="hidden absolute inset-0 flex items-center justify-center z-20">
         <h1 class="text-4xl md:text-6xl accent handwriting drop-shadow-sm">Merry Christmas! 🎄</h1>
@@ -136,11 +140,7 @@
         </div>
 
         <div class="mt-8 text-center">
-            <button id="play-spotify-btn" class="inline-flex items-center gap-2 link-btn px-6 py-2 rounded-full hover:brightness-105 transition text-sm">
-                <span>The Playlist 🎵</span>
-            </button>
-
-            <div id="spotify-embed-container" class="mt-4"></div>
+            <p class="text-sm muted-text">The song will start automatically when you open this. Enjoy 🎶</p>
         </div>
     </div>
 
@@ -179,39 +179,7 @@
             }, 2500); // 2.5 seconds wait time
         }
 
-        // Inject and show Spotify embed when user clicks the playlist button
-        (function(){
-            const trackEmbed = 'https://open.spotify.com/embed/track/7vQbuQcyTflfCIOu3Uzzya?utm_source=generator';
-            const btn = document.getElementById('play-spotify-btn');
-            const container = document.getElementById('spotify-embed-container');
-
-            function embedSpotify(src){
-                if(!container || container.querySelector('iframe')) return;
-                const iframe = document.createElement('iframe');
-                iframe.setAttribute('data-testid','embed-iframe');
-                iframe.style.borderRadius = '12px';
-                // attempt to include autoplay param (some browsers may still block autoplay)
-                iframe.src = src + (src.includes('autoplay=') ? '' : '&autoplay=1');
-                iframe.width = '100%';
-                iframe.height = '352';
-                iframe.frameBorder = '0';
-                iframe.setAttribute('allowfullscreen','');
-                iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-                iframe.loading = 'lazy';
-                container.appendChild(iframe);
-            }
-
-            if(btn){
-                btn.addEventListener('click', function(){
-                    btn.disabled = true;
-                    btn.classList.add('opacity-80');
-                    embedSpotify(trackEmbed);
-                    setTimeout(()=>{
-                        if(container) container.scrollIntoView({behavior:'smooth', block:'center'});
-                    }, 200);
-                });
-            }
-        })();
+        // Spotify embed removed — using local audio playback instead
     </script>
 </body>
 </html>
