@@ -43,24 +43,28 @@
         }
 
         /* background overlay element (uses a dedicated element for reliable stacking) */
-        .bg-overlay{
+        /* background overlay element */
+        .bg-overlay {
             position: fixed;
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            /* grid texture + subtle vertical wash + faint radial highlight */
+            
+            /* 1. Increased opacity of the grid lines (0.02 -> 0.08) so they actually render */
             background-image:
-                /* faint 50x50 grid */
-                linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px),
-                /* very soft radial tint */
-                radial-gradient(circle at 20% 10%, rgba(255,255,255,0.02), transparent 18%),
-                /* soft vertical wash */
-                linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.00));
-            background-size: 50px 50px, 50px 50px, auto, auto;
-            mix-blend-mode: overlay;
-            opacity: 0.12; /* very subtle grid */
-            filter: contrast(1.02) saturate(0.98);
+                linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px),
+                radial-gradient(circle at 20% 10%, rgba(255,255,255,0.06), transparent 50%);
+            
+            /* 2. Explicitly defined the size for the grid (40px squares) */
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+            
+            /* 3. CRITICAL FIX: Changed 'overlay' to 'screen' or 'normal' */
+            /* 'Screen' treats the white lines like light projected on a wall */
+            mix-blend-mode: screen; 
+            
+            /* 4. Bumped overall opacity */
+            opacity: 0.4; 
         }
 
         .handwriting {
