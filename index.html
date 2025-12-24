@@ -82,14 +82,15 @@
         }
 
         /* message card hover / interactive effects */
-        #message-card{ position: relative; transition: transform 320ms cubic-bezier(.2,.9,.28,1), box-shadow 320ms ease, border-color 320ms ease, backdrop-filter 320ms ease; transform-origin: center center; }
+        #message-card{ position: relative; transition: box-shadow 320ms ease, border-color 320ms ease, backdrop-filter 320ms ease; transform-origin: center center; will-change: transform; }
         #message-card::after{ content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 1rem; background: linear-gradient(120deg, rgba(230,184,93,0.02), transparent 35%); opacity: 0; transition: opacity 420ms ease, transform 420ms ease; transform: translateZ(0); }
-        #message-card:hover{ transform: translateY(-10px) scale(1.02) rotateZ(-0.25deg); box-shadow: 0 24px 60px -16px rgba(2,6,23,0.7); border-color: rgba(255,255,255,0.18); backdrop-filter: blur(14px) saturate(130%); }
-        #message-card:hover::after{ opacity: 1; }
+        /* hover state applied by JS to allow parallax + lift to combine */
+        #message-card.is-hover{ transform: translateY(-10px) scale(1.02) rotateZ(-0.25deg); box-shadow: 0 24px 60px -16px rgba(2,6,23,0.7); border-color: rgba(255,255,255,0.18); backdrop-filter: blur(14px) saturate(130%); }
+        #message-card.is-hover::after{ opacity: 1; }
 
         /* subtle inner content motion */
         #message-card h2.handwriting{ transition: transform 300ms cubic-bezier(.2,.9,.28,1), text-shadow 320ms ease; }
-        #message-card:hover h2.handwriting{ transform: translateY(-4px) scale(1.02); text-shadow: 0 6px 18px rgba(230,184,93,0.09); }
+        #message-card.is-hover h2.handwriting{ transform: translateY(-4px) scale(1.02); text-shadow: 0 6px 18px rgba(230,184,93,0.09); }
 
         /* make links slightly pop on hover inside the card */
         #message-card a:hover{ transform: translateY(-3px); transition: transform 220ms ease; }
@@ -218,7 +219,61 @@
 
         // audio UI removed — playback handled silently
 
-        // Spotify embed removed — using local audio playback instead
+        // Parallax: subtle 3D motion for card and background overlays
+        (function(){
+            const card = document.getElementById('message-card');
+            const overlay = document.querySelector('.bg-overlay');
+            const wash = document.querySelector('.bg-wash');
+            if(!card) return;
+
+            let mouseX = 0, mouseY = 0;
+            let posX = 0, posY = 0;
+            const strength = 26; // card movement strength
+            const bgStrength = 10; // background movement strength
+            let rafId = null;
+
+            function onMove(e){
+                const rect = card.getBoundingClientRect();
+                const cx = rect.left + rect.width/2;
+                const cy = rect.top + rect.height/2;
+                mouseX = (e.clientX - cx) / rect.width; // normalized
+                mouseY = (e.clientY - cy) / rect.height;
+            }
+
+            function animate(){
+                posX += (mouseX - posX) * 0.08;
+                posY += (mouseY - posY) * 0.08;
+
+                const tx = posX * strength;
+                const ty = posY * strength;
+
+                // card transform combines JS parallax with the is-hover lift applied by CSS
+                // we set translate3d here; CSS .is-hover adds its own transform (they compose visually because we set transform only via JS)
+                card.style.transform = `translate3d(${ -tx }px, ${ -ty }px, 0)`;
+
+                if(overlay) overlay.style.transform = `translate3d(${ tx/bgStrength }px, ${ ty/bgStrength }px, 0)`;
+                if(wash) wash.style.transform = `translate3d(${ tx/(bgStrength*1.1) }px, ${ ty/(bgStrength*1.1) }px, 0)`;
+
+                rafId = requestAnimationFrame(animate);
+            }
+
+            card.addEventListener('mousemove', onMove);
+            card.addEventListener('mouseenter', function(){
+                card.classList.add('is-hover');
+                if(!rafId) animate();
+            });
+            card.addEventListener('mouseleave', function(){
+                mouseX = 0; mouseY = 0;
+                // allow animation to ease back to center then stop
+                setTimeout(()=>{
+                    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+                    card.style.transform = '';
+                    if(overlay) overlay.style.transform = '';
+                    if(wash) wash.style.transform = '';
+                }, 220);
+                card.classList.remove('is-hover');
+            });
+        })();
     </script>
 </body>
 </html>
