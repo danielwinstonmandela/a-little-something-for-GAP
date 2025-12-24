@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Gisel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+
+        :root{
+            --bg-1: #071026;
+            --bg-2: #0b1830;
+            --accent: #E6B85D;
+            --muted: rgba(230,230,240,0.95);
+            --glass-01: rgba(255,255,255,0.06);
+            --glass-02: rgba(255,255,255,0.03);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            color: var(--muted);
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        /* subtle diagonal hairlines to avoid empty background */
+        body::before{
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(135deg,
+                rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px,
+                rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.00) 22px),
+                linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .handwriting {
+            font-family: 'Dancing Script', cursive;
+            color: var(--accent);
+        }
+
+        .fade-in {
+            animation: fadeIn 1.2s cubic-bezier(.2,.9,.3,1) forwards;
+            opacity: 0;
+        }
+
+        .fade-out {
+            animation: fadeOut .9s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .card {
+            box-shadow: 0 8px 40px -12px rgba(3,7,18,0.6);
+        }
+
+        .glass {
+            background: linear-gradient(180deg, var(--glass-01), var(--glass-02));
+            border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px) saturate(120%);
+            -webkit-backdrop-filter: blur(10px) saturate(120%);
+            box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+            color: var(--muted);
+        }
+
+        .btn-primary{
+            background: linear-gradient(90deg, #E6B85D, #F0C974);
+            color: #071026;
+        }
+
+        .btn-primary:hover{
+            filter: brightness(.98) saturate(1.05);
+        }
+
+        .accent { color: var(--accent); }
+
+        .muted-text { color: rgba(230,230,240,0.85); }
+
+        .link-btn{
+            color: var(--accent);
+            border: 1px solid rgba(230,184,93,0.15);
+            background: linear-gradient(180deg, rgba(230,184,93,0.06), rgba(230,184,93,0.02));
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center relative p-4">
+
+    <div id="start-screen" class="text-center z-10">
+        <button onclick="startJourney()" class="btn-primary font-medium py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 duration-300 tracking-wide">
+            Open Me
+        </button>
+    </div>
+
+    <div id="interlude" class="hidden absolute inset-0 flex items-center justify-center z-20">
+        <h1 class="text-4xl md:text-6xl accent handwriting drop-shadow-sm">Merry Christmas! 🎄</h1>
+    </div>
+
+    <div id="message-card" class="hidden w-full max-w-md glass rounded-3xl p-8 card z-30 overflow-y-auto max-h-[90vh]">
+        <h2 class="text-3xl accent handwriting mb-6 text-center">hai giseltelur !</h2>
+        
+        <div class="space-y-4 muted-text leading-relaxed text-sm md:text-base">
+            <p>i hope you enjoyed today! i’m actually writing this before everything happened, but knowing us… i’m pretty sure i had a really really good time!  i always do with you hehe</p>
+            
+            <p>i want to be honest with you, but not dramatic… <strong>i like you sel!</strong></p>
+            
+            <p>i really enjoy spending time with you! whether it’s going to church, eating together, watching movies, or just sitting in the car listening to music! being with you feels easy and comforting!</p>
+            
+            <p>you’re someone i see as genuinely sweet, caring, and thoughtful!! i’m really grateful that i’ve been able to get to know you better recently this past month.</p>
+            
+            <p>thank you for being around, for the laughs, the random food trips, the music, and just your presence and company! you know, it means more to me than you probably realize actually…</p>
+            
+            <p>anyhow merry christmas ya sel!! I hope you have an awesome time during christmas!<br>
+            i know mine is going to be special because i get to spend it with you uehuehuehuhehe</p>
+            
+            <p class="text-xs text-gray-500 mt-4 italic">Oh also! i made a small playlist for you. it has songs we sang together, songs we covered, and some that just remind me of you. i hope it keeps you company the way you’ve been keeping me company these past weeks!!</p>
+            
+            <p class="text-right font-semibold mt-6 accent">- well trained daniel</p>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="YOUR_SPOTIFY_LINK_HERE" target="_blank" class="inline-flex items-center gap-2 link-btn px-6 py-2 rounded-full hover:brightness-105 transition text-sm">
+                <span>The Playlist 🎵</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function startJourney() {
+            const startScreen = document.getElementById('start-screen');
+            const interlude = document.getElementById('interlude');
+            const messageCard = document.getElementById('message-card');
+
+            // Fade out button
+            startScreen.classList.add('fade-out');
+            setTimeout(() => startScreen.style.display = 'none', 1000);
+
+            // Show Merry Christmas
+            interlude.classList.remove('hidden');
+            interlude.classList.add('fade-in');
+
+            // Wait, then show card
+            setTimeout(() => {
+                interlude.classList.remove('fade-in');
+                interlude.classList.add('fade-out');
+                setTimeout(() => interlude.style.display = 'none', 1000);
+
+                messageCard.classList.remove('hidden');
+                messageCard.classList.add('fade-in');
+            }, 2500); // 2.5 seconds wait time
+        }
+    </script>
+</body>
+</html>
