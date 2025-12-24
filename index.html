@@ -82,6 +82,24 @@
             color: var(--muted);
         }
 
+        /* audio control visuals */
+        .audio-controls{ display:flex; gap:8px; align-items:center; justify-content:center; margin-top:12px }
+        .audio-btn{ padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.02); color:var(--muted); cursor:pointer }
+        .audio-indicator{ width:8px; height:8px; border-radius:999px; background:transparent; box-shadow: 0 0 8px rgba(230,184,93,0.0) }
+
+        /* stronger texture overlay in addition to ::before */
+        body::after{
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.02), transparent 14%),
+                              radial-gradient(circle at 86% 82%, rgba(0,0,0,0.03), transparent 18%);
+            mix-blend-mode: overlay;
+            opacity: 0.9;
+        }
+
         .btn-primary{
             background: linear-gradient(90deg, #E6B85D, #F0C974);
             color: #071026;
@@ -110,8 +128,8 @@
         </button>
     </div>
 
-    <!-- Local background audio: using the MP3 you provided in the repo root -->
-    <audio id="bg-audio" src="Bobby%20Helms%20-%20Jingle%20Bell%20Rock.mp3" preload="auto"></audio>
+    <!-- Local background audio: moved to assets/ below; player is hidden (we control it via JS) -->
+    <audio id="bg-audio" src="assets/Bobby%20Helms%20-%20Jingle%20Bell%20Rock.mp3" preload="auto"></audio>
 
     <div id="interlude" class="hidden absolute inset-0 flex items-center justify-center z-20">
         <h1 class="text-4xl md:text-6xl accent handwriting drop-shadow-sm">Merry Christmas! 🎄</h1>
@@ -141,6 +159,16 @@
 
         <div class="mt-8 text-center">
             <p class="text-sm muted-text">The song will start automatically when you open this. Enjoy 🎶</p>
+
+            <div class="audio-controls" id="audio-controls" aria-hidden="true">
+                <button id="toggle-audio-btn" class="audio-btn" aria-pressed="false">Play</button>
+                <div id="audio-indicator" class="audio-indicator" aria-hidden="true"></div>
+            </div>
+
+            <!-- Embedded playlist (user requested) -->
+            <div class="mt-6" id="playlist-embed">
+                <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/2dTKhsYRhqYom99WqqZtCU?utm_source=generator&theme=0" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
         </div>
     </div>
 
@@ -156,7 +184,10 @@
                 bgAudio.volume = 0.9;
                 const p = bgAudio.play();
                 if(p && typeof p.then === 'function'){
-                    p.catch(err => console.warn('Audio play blocked or failed:', err));
+                    p.then(()=> updateAudioUI(true)).catch(err => console.warn('Audio play blocked or failed:', err));
+                } else {
+                    // if sync play succeeded
+                    updateAudioUI(!bgAudio.paused);
                 }
             }
 
@@ -178,6 +209,47 @@
                 messageCard.classList.add('fade-in');
             }, 2500); // 2.5 seconds wait time
         }
+
+        // audio UI helpers
+        function updateAudioUI(isPlaying){
+            const btn = document.getElementById('toggle-audio-btn');
+            const ind = document.getElementById('audio-indicator');
+            const controls = document.getElementById('audio-controls');
+            if(!btn || !ind || !controls) return;
+            if(isPlaying){
+                btn.textContent = 'Pause';
+                btn.setAttribute('aria-pressed','true');
+                ind.style.background = 'linear-gradient(180deg, var(--accent), rgba(230,184,93,0.6))';
+                ind.style.boxShadow = '0 0 8px rgba(230,184,93,0.9)';
+                controls.setAttribute('aria-hidden','false');
+            } else {
+                btn.textContent = 'Play';
+                btn.setAttribute('aria-pressed','false');
+                ind.style.background = 'transparent';
+                ind.style.boxShadow = 'none';
+                controls.setAttribute('aria-hidden','true');
+            }
+        }
+
+        (function(){
+            const btn = document.getElementById('toggle-audio-btn');
+            const audio = document.getElementById('bg-audio');
+            if(!btn || !audio) return;
+            btn.addEventListener('click', function(){
+                if(audio.paused){
+                    const p = audio.play();
+                    if(p && typeof p.then === 'function') p.catch(()=>{}).then(()=> updateAudioUI(true));
+                    updateAudioUI(true);
+                } else {
+                    audio.pause();
+                    updateAudioUI(false);
+                }
+            });
+
+            audio.addEventListener('play', ()=> updateAudioUI(true));
+            audio.addEventListener('pause', ()=> updateAudioUI(false));
+            audio.addEventListener('ended', ()=> updateAudioUI(false));
+        })();
 
         // Spotify embed removed — using local audio playback instead
     </script>
