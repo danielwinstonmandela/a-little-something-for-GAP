@@ -106,6 +106,9 @@
         </button>
     </div>
 
+    <!-- Local background audio (place your MP3 at assets/song.mp3) -->
+    <audio id="bg-audio" src="assets/song.mp3" preload="auto"></audio>
+
     <div id="interlude" class="hidden absolute inset-0 flex items-center justify-center z-20">
         <h1 class="text-4xl md:text-6xl accent handwriting drop-shadow-sm">Merry Christmas! 🎄</h1>
     </div>
@@ -146,6 +149,16 @@
             const startScreen = document.getElementById('start-screen');
             const interlude = document.getElementById('interlude');
             const messageCard = document.getElementById('message-card');
+
+            // Try to play local background audio (user gesture present)
+            const bgAudio = document.getElementById('bg-audio');
+            if(bgAudio){
+                bgAudio.volume = 0.9;
+                const p = bgAudio.play();
+                if(p && typeof p.then === 'function'){
+                    p.catch(err => console.warn('Audio play blocked or failed:', err));
+                }
+            }
 
             // Fade out button
             startScreen.classList.add('fade-out');
