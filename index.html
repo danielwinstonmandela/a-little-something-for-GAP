@@ -81,6 +81,19 @@
             color: var(--muted);
         }
 
+        /* message card hover / interactive effects */
+        #message-card{ position: relative; transition: transform 320ms cubic-bezier(.2,.9,.28,1), box-shadow 320ms ease, border-color 320ms ease, backdrop-filter 320ms ease; transform-origin: center center; }
+        #message-card::after{ content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 1rem; background: linear-gradient(120deg, rgba(230,184,93,0.02), transparent 35%); opacity: 0; transition: opacity 420ms ease, transform 420ms ease; transform: translateZ(0); }
+        #message-card:hover{ transform: translateY(-10px) scale(1.02) rotateZ(-0.25deg); box-shadow: 0 24px 60px -16px rgba(2,6,23,0.7); border-color: rgba(255,255,255,0.18); backdrop-filter: blur(14px) saturate(130%); }
+        #message-card:hover::after{ opacity: 1; }
+
+        /* subtle inner content motion */
+        #message-card h2.handwriting{ transition: transform 300ms cubic-bezier(.2,.9,.28,1), text-shadow 320ms ease; }
+        #message-card:hover h2.handwriting{ transform: translateY(-4px) scale(1.02); text-shadow: 0 6px 18px rgba(230,184,93,0.09); }
+
+        /* make links slightly pop on hover inside the card */
+        #message-card a:hover{ transform: translateY(-3px); transition: transform 220ms ease; }
+
         /* audio control visuals (removed - UI hidden) */
 
         /* subtle additional wash */
