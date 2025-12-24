@@ -9,17 +9,32 @@
         @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
 
         :root{
+            /* Base/dark canvas */
+            --bg: #0a0a0a; /* low-contrast dark base */
             --bg-1: #071026;
             --bg-2: #0b1830;
+
+            /* Accent + muted */
             --accent: #E6B85D;
             --muted: rgba(230,230,240,0.95);
+
+            /* Glass gradients for panels */
+            --gradient-1: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+            --gradient-2: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+
+            /* subtle glass layer stops used on hover */
             --glass-01: rgba(255,255,255,0.06);
             --glass-02: rgba(255,255,255,0.03);
+
+            /* Accent glow for hover interactions */
+            --accent-glow: rgba(230,184,93,0.12);
         }
 
         body {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            background: var(--bg);
+            /* subtle tint gradient using existing palette to keep look */
+            background-image: linear-gradient(135deg, rgba(7,16,38,0.14), rgba(11,24,48,0.08));
             color: var(--muted);
             height: 100vh;
             overflow: hidden;
@@ -33,15 +48,19 @@
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            /* combine a soft radial highlight, very thin diagonal hairlines, and a vertical wash */
+            /* grid texture + subtle vertical wash + faint radial highlight */
             background-image:
-                radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02), transparent 18%),
-                repeating-linear-gradient(135deg,
-                    rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px,
-                    rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.00) 36px),
+                /* faint 50x50 grid */
+                linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px),
+                /* very soft radial tint */
+                radial-gradient(circle at 20% 10%, rgba(255,255,255,0.02), transparent 18%),
+                /* soft vertical wash */
                 linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.00));
+            background-size: 50px 50px, 50px 50px, auto, auto;
             mix-blend-mode: overlay;
-            opacity: 0.6; /* softened */
+            opacity: 0.12; /* very subtle grid */
+            filter: contrast(1.02) saturate(0.98);
         }
 
         .handwriting {
@@ -73,8 +92,10 @@
         }
 
         .glass {
-            background: linear-gradient(180deg, var(--glass-01), var(--glass-02));
-            border: 1px solid rgba(255,255,255,0.12);
+            /* translucent glass using gradient vars */
+            background: color-mix(in srgb, var(--bg) 80%, white 2%);
+            background-image: var(--gradient-1), var(--gradient-2);
+            border: 1px solid rgba(255,255,255,0.08);
             backdrop-filter: blur(10px) saturate(120%);
             -webkit-backdrop-filter: blur(10px) saturate(120%);
             box-shadow: 0 8px 30px rgba(2,6,23,0.6);
@@ -103,19 +124,23 @@
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.015), transparent 14%),
+            /* strong radial at top center to add depth */
+            background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.03), transparent 30%),
                               radial-gradient(circle at 86% 82%, rgba(0,0,0,0.02), transparent 18%);
             mix-blend-mode: overlay;
-            opacity: 0.55; /* softened wash */
+            opacity: 0.28; /* subtle wash */
+            transform-origin: center center;
         }
 
         .btn-primary{
             background: linear-gradient(90deg, #E6B85D, #F0C974);
             color: #071026;
+            transition: box-shadow 220ms ease, transform 160ms ease;
         }
 
         .btn-primary:hover{
-            filter: brightness(.98) saturate(1.05);
+            box-shadow: 0 10px 40px var(--accent-glow);
+            transform: translateY(-2px);
         }
 
         .accent { color: var(--accent); }
